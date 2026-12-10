@@ -415,7 +415,14 @@ function signTex(text, bg = '#ffffff', fg = HB.darkGrey) {
   const k = text + bg + fg; if (signCache.has(k)) return signCache.get(k);
   const t = canvasTex(512, 128, g => {
     g.fillStyle = bg; g.fillRect(0, 0, 512, 128); g.strokeStyle = fg; g.lineWidth = 6; g.strokeRect(10, 10, 492, 108);
-    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 64; do { g.font = `800 ${fs}px Montserrat`; fs -= 2; } while (g.measureText(text).width > 450 && fs > 20); g.fillText(text, 256, 68);
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 64; do { g.font = `800 ${fs}px Montserrat`; fs -= 2; } while (g.measureText(text).width > 450 && fs > 20);
+    const words = text.split(' ');
+    if (fs < 40 && words.length > 1) {   // long claim: two lines so it stays readable from the street
+      let best = 1, bw = 1e9; for (let i = 1; i < words.length; i++) { const w = Math.max(g.measureText(words.slice(0, i).join(' ')).width, g.measureText(words.slice(i).join(' ')).width); if (w < bw) { bw = w; best = i; } }
+      const l1 = words.slice(0, best).join(' '), l2 = words.slice(best).join(' ');
+      fs = 48; do { g.font = `800 ${fs}px Montserrat`; fs -= 2; } while (Math.max(g.measureText(l1).width, g.measureText(l2).width) > 460 && fs > 18);
+      g.fillText(l1, 256, 45); g.fillText(l2, 256, 89);
+    } else g.fillText(text, 256, 68);
   }); signCache.set(k, t); return t;
 }
 // Hill's logo banner (dark-blue field, logo on top, as the guidelines ask)
@@ -440,7 +447,9 @@ const barrierTex = canvasTex(256, 32, g => { for (let i = 0; i < 8; i++) { g.fil
 // city blocks in the Hill's palette (blues + greys) warmed with a few neutral stones
 const BCOLS = ['#f6c89f', HB.pale, '#f2a99f', '#fbe2a4', '#b9dfc8', '#d5c7ee', '#9fc8ea', '#f7d6c0', '#ffcf9e', '#c9e3f5'];
 const AWNS = [HB.blue, HB.red, HB.dark, HB.mid, HB.darkRed, HB.grey];
-const SHOPS = ['Café', 'Bakery', 'Books', 'Florist', 'Deli', 'Barber', 'Gifts', 'Bistro', 'Records', 'Tea Room', 'Laundry', 'Bike Shop', 'Pizza', 'Grocer'];
+// Kaan 2026-12-09: every shop sign shouts a marketing claim (client copy, word for word), cycled so all of them keep repeating
+const SHOPS = ['HYPOALLERGENIC', 'GRAIN-FREE', 'SINGLE PROTEIN', 'HIGHLY-RECOMMENDED', 'BEST ON THE INTERNET', 'FOOD FOR SENSITIVITIES', 'FOR SENSITIVE PETS', 'FIX YOUR PET’S SENSITIVITY', 'FOR PETS WITH ALLERGIES', 'ALLERGY-PROOF PET FOOD'];
+let shopI = 0;
 function tileUV(geo, bx, bz, fy) {
   const uv = geo.attributes.uv, done = new Uint8Array(uv.count);
   for (const gr of geo.groups) { const f = gr.materialIndex;
@@ -465,9 +474,9 @@ function building(fx, s, zTop, len, o = {}) {
     const aw = RB(1.0, .07, L * .78, .03, 2); const uv = aw.attributes.uv; const n = Math.round(L * .78 / .5);
     for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * n);
     const awn = mesh(aw, PT('#ffffff', awnTex(o.awn || AWNS[(rnd() * AWNS.length) | 0]))); awn.position.set(fxl - s * .48, 2.95, 0); awn.rotation.z = .32 * s; g.add(awn);
-    const name = o.sign || SHOPS[(rnd() * SHOPS.length) | 0];
-    const sg = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(2.6, L * .62), .62), new THREE.MeshStandardMaterial({ map: signTex(name) }));
-    sg.position.set(fxl - s * .03, 3.78, 0); sg.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2; g.add(sg);
+    const name = o.sign || SHOPS[shopI++ % SHOPS.length]; rnd();   // keep the random sequence unchanged
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(3.5, L * .8), .86), new THREE.MeshStandardMaterial({ map: signTex(name) }));   // larger shop signs
+    sg.position.set(fxl - s * .03, 3.92, 0); sg.rotation.y = s < 0 ? Math.PI / 2 : -Math.PI / 2; g.add(sg);
   }
   if (o.billboard && h > 8) {
     const bb = new THREE.Mesh(new THREE.PlaneGeometry(Math.min(L * .86, 5.2), Math.min(L * .86, 5.2) / 2), new THREE.MeshBasicMaterial({ map: billboardTex, toneMapped: false }));
@@ -984,10 +993,9 @@ hud.innerHTML = `
       <div class="kicker">Lost in Sensitivity City</div>
       <h1>You’re lost in the city of sensitivities!</h1>
       <p class="lead">Who knew navigating pet sensitivities could be so confusing!</p>
-      <p>Thankfully, Hill’s has sent a guide dog to lead you through the city and help you better understand your pet’s specific sensitivities.</p>
-      <p>Answer his questions to find your way and get the right care for your pet.</p>
-      <p>Ignore the bystanders trying to “give you directions” with marketing buzzwords and other claims.</p>
-      <p>And watch out for flowers giving off pollen – another sensitivity trigger!</p>
+      <p>Thankfully, Hill’s has sent a guide dog to help you find your way.</p>
+      <p>Follow him and answer the questions to get the right sensitivities care for your pet.</p>
+      <p>(And stay clear of the flower pots with fresh pollen, which will trigger sensitivities and slow you down).</p>
       <button class="btn" id="startBtn">Follow your guide</button>
       <p class="small">Steer with ← → (or tap left / right) · hold ↑ to hurry</p></div></div>
   <div class="screen" id="result"><div class="result"><img id="rImg"><div>
@@ -1058,7 +1066,7 @@ function finish() {
   state = 'result';
   const p = PRODUCTS[finalStage.prodKey];
   $('rImg').src = p.img; $('rName').textContent = p.name; $('rTime').textContent = fmt(time); $('rMore').href = p.url;
-  $('rStats').innerHTML = `Buzzwords ignored: <b>${shoutN}</b> · Pollen hits: <b>${trigN}</b>`;
+  $('rStats').innerHTML = `Pollen hits: <b>${trigN}</b>`;
   $('rPath').innerHTML = answers.map(a => `${a.q} <b>${a.a}</b>`).join('<br>');
   $('result').classList.add('show'); document.body.classList.remove('playing'); $('question').classList.remove('show');
   for (const w of [...walkers, ...peds]) if (w.el) { w.el.style.display = 'none'; w.shown = false; } SND.stopVoices();
@@ -1070,7 +1078,10 @@ function currentStage(z) { for (let i = stages.length - 1; i > 0; i--) if (z <= 
 const _v = new THREE.Vector3();
 function resetShouts() { for (const w of walkers) { w.done = false; w.t = -1; } }
 function bubble(n, ahead, dt, loud) {
-  const vis = state === 'play' && ahead > -1.5 && ahead < 30;   // not over the title copy or the result card
+  // Kaan 2026-12-09: no speech bubbles on NPCs (the claims are on the shop signs now)
+  if (n.el && n.shown) { n.el.style.display = 'none'; n.shown = false; }
+  return;
+  const vis =state === 'play' && ahead > -1.5 && ahead < 30;   // not over the title copy or the result card
   if (!vis) { if (n.el && n.shown) { n.el.style.display = 'none'; n.shown = false; } return; }
   if (!n.el) { n.el = document.createElement('div'); n.el.className = 'shout ' + (n.s < 0 ? 'l' : 'r'); n.el.innerHTML = `<span>${n.words[0]}</span>`; $('shouts').appendChild(n.el); }
   n.head.getWorldPosition(_v); _v.y += .38; _v.project(camera);
@@ -1090,7 +1101,7 @@ function updateWalkers(dt) {
     const ahead = pz - w.z, near = Math.abs(ahead) < 40;
     // the shout: voice + clapping / jumping, once as you approach
     if (!w.done && state !== 'result' && ahead > 2.5 && ahead < 12.5) { w.done = true; w.t = 0;
-      if (state === 'play') { shoutN++; SND.say(w.words.join(' '), w.female, w.voice, w.words, w.s); }
+      if (state === 'play') shoutN++;   // Kaan 2026-12-09: NPC voices removed
       w.act.reset().play(); w.idle.crossFadeTo(w.act, .25, false); if (w.el) { w.el.classList.remove('pop'); void w.el.offsetWidth; w.el.classList.add('pop'); } }
     const want = w.t >= 0 ? Math.atan2(px - w.x, pz - w.z) : w.rotY;
     w.yaw += Math.atan2(Math.sin(want - w.yaw), Math.cos(want - w.yaw)) * Math.min(1, dt * 4); w.wrap.rotation.y = w.yaw;
