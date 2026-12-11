@@ -455,7 +455,7 @@ const barrierTex = canvasTex(256, 32, g => { for (let i = 0; i < 8; i++) { g.fil
 
 /* ---------- buildings ---------- */
 // city blocks in the Hill's palette (blues + greys) warmed with a few neutral stones
-const BCOLS = ['#f6c89f', HB.pale, '#f2a99f', '#fbe2a4', '#b9dfc8', '#d5c7ee', '#9fc8ea', '#f7d6c0', '#ffcf9e', '#c9e3f5'];
+const BCOLS = ['#f6c89f', '#efe3cf', '#f2a99f', '#fbe2a4', '#b9dfc8', '#e8d2b8', '#d9c4a8', '#f7d6c0', '#ffcf9e', '#f3e6d8'];   // warm only (client: no blue buildings)
 const AWNS = [HB.blue, HB.red, HB.dark, HB.mid, HB.darkRed, HB.grey];
 // Kaan 2026-12-09: every shop sign shouts a marketing claim (client copy, word for word), cycled so all of them keep repeating
 const SHOPS = ['HYPOALLERGENIC', 'GRAIN-FREE', 'SINGLE PROTEIN', 'HIGHLY-RECOMMENDED', 'BEST ON THE INTERNET', 'FOOD FOR SENSITIVITIES', 'FOR SENSITIVE PETS', 'FIX YOUR PET’S SENSITIVITY', 'FOR PETS WITH ALLERGIES', 'ALLERGY-PROOF PET FOOD'];
@@ -505,19 +505,14 @@ function buildingRow(fx, s, zTop, zBot, o = {}) {
 function skyline(group) {
   for (let i = 0; i < 46; i++) {
     const a = -Math.PI / 2 + (rnd() - .5) * 2.6, d = 120 + rnd() * 50, w = 8 + rnd() * 16, h = 18 + rnd() * 50;
-    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), P(['#c9d9ea', '#bfd2e6', '#d3e0ee', '#b1cae4'][i % 4], { fog: false, paint: { grain: .3 } }));
+    const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), P(['#e6dccd', '#ddd0bf', '#ece3d6', '#d6c8b5'][i % 4], { fog: false, paint: { grain: .3 } }));
     b.position.set(Math.cos(a) * d, h / 2 - 1, Math.sin(a) * d); b.rotation.y = rnd(); group.add(b);
   }
 }
 
 /* ---------- street furniture ---------- */
 const metal = P(HB.darkGrey);
-function hillsLamp(x, z, side) {
-  lamp(x, z);
-  const arm = mesh(new THREE.BoxGeometry(.7, .05, .05), metal); arm.position.set(x - side * .35, 2.75, z); ADD.add(arm);
-  const ban = new THREE.Mesh(new THREE.PlaneGeometry(.62, 1.24), PT('#ffffff', bannerTex, { side: THREE.DoubleSide })); ban.castShadow = true;
-  ban.position.set(x - side * .38, 2.1, z); ban.rotation.y = side * .25; ADD.add(ban);
-}
+function hillsLamp(x, z, side) { lamp(x, z); }   // plain street lamp (client: no flags or logos on the posts)
 function streetTree(x, z) {
   const pit = mesh(new THREE.BoxGeometry(1.1, .1, 1.1), P(HB.darkGrey)); pit.position.set(x, .04, z); ADD.add(pit);
   tree(x, z, .48 + rnd() * .12);
