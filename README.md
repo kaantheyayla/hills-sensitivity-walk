@@ -17,7 +17,7 @@ After 2–3 questions you arrive at the Hill’s Science Plan store with the rig
 - **Play:** steer with ← → / A D, or tap/hold the left or right side (on-screen arrows on touch). Hold ↑ / W / Shift (or Run) to hurry.
 - **Hill’s brand:** UI and city use the brand palette (Dark Blue #003672, Brand Blue #0054A4, Brand Red #ED1B34, Light Blue #B1CAE4, greys).
   Hill’s logo banners on lamp posts, a Hill’s billboard, Hill’s vest on the dog, Hill’s store + stall at the finish. Buzzword bubbles are deliberately off-brand.
-- **Copy:** welcome screen, questions (`Q`), products (`PRODUCTS`) and buzzwords (`BUZZ`) at the top of `src/game.js`, client copy word for word (incl. the typo “digestive issues.?”).
+- **Copy:** welcome screen, questions (`Q`), products (`PRODUCTS`) and buzzwords (`BUZZ`) at the top of `src/game.js`, questions follow the client’s Question Flow Chart (Dec 2026) word for word; `|` in an answer marks the line break on its street sign. The chart gives no answer for *Consistent poop → No*, so that route goes to Perfect Digestion.
 
 ## Files
 - `index.html`: **the deliverable**. One self-contained file (models + images embedded, ~7 MB). Needs internet for three.js and the Montserrat font (CDNs).
